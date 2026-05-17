@@ -1,0 +1,37 @@
+// firestore.rules
+// Regras de segurança do Firestore
+// Deploy: firebase deploy --only firestore:rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Somente e-mails administrativos autorizados
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email in [
+        'carolline.bhz@gmail.com',
+        'atacadoopticomg.financeiro@gmail.com'
+      ];
+    }
+
+    // Devedores
+    match /devedores/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Dívidas
+    match /dividas/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Pagamentos
+    match /pagamentos/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Bloquear tudo mais
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
